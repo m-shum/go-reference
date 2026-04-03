@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+@utility custom-button {
+  @apply p-4 border  rounded-md leading-none transition-colors duration-200 ease-in-out;
+}
+
+@utility button-primary {
+  @apply custom-button bg-black text-white hover:bg-teal-700 focus-visible:bg-teal-700;
+}
+
+@utility button-secondary {
+  @apply custom-button border-gray-300 hover:bg-gray-100 focus-visible:bg-gray-100;
+}
+
+@utility button-tertiary {
+  @apply leading-none transition-colors duration-200 ease-in-out p-2 border border-gray-300 hover:bg-gray-100 focus-visible:bg-gray-100 rounded-md;
+}
+
+@layer base {
+  button,
+  a {
+    @apply cursor-pointer;
+  }
+
+  dl.listing-details {
+    > div {
+      @apply flex gap-2;
+
+      dt {
+        @apply font-bold;
+      }
+    }
+  }
+
+  input[type='text'],
+  input[type='number'],
+  select,
+  textarea {
+    @apply w-full p-2 border border-gray-200 rounded-md;
+  }
+}

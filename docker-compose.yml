@@ -1,0 +1,63 @@
+# Postgres credentials and DB name: ./backend/.env (POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB).
+# Use `docker compose --env-file backend/.env ...` so ${POSTGRES_*} interpolation below resolves.
+#
+# Frontend API URLs (see frontend/nuxt.config.ts runtimeConfig):
+# - NUXT_PUBLIC_API_BASE: browser + SSR fallback (must be reachable from the user’s machine, e.g. localhost).
+# - NUXT_API_BASE: Nitro SSR only; must be reachable from inside the frontend container. On Compose
+#   that is the backend service name and internal port (same as in `ports:` target), not localhost.
+services:
+  db:
+    image: postgres:15-alpine
+    env_file:
+      - ./backend/.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./seed_listings.sql:/docker-entrypoint-initdb.d/seed_listings.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_SOURCE: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      # Must include /api — backend routes live under that group (see backend/cmd/api/main.go).
+      NUXT_PUBLIC_API_BASE: http://localhost:8080/api
+      NUXT_API_BASE: http://backend:8080/api
+
+  # Same source as backend; uses builder stage so `go test` is available (not in runtime image)
+  backend-test:
+    build:
+      context: ./backend
+      target: builder
+    command: ["go", "test", "-v", "./..."]
+    working_dir: /app
