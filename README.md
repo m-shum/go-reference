@@ -60,17 +60,98 @@ make test-integration
 
 ## API endpoints
 
-JSON request bodies use `Content-Type: application/json`. Prefix paths below with `http://localhost:8080` when calling the API locally (see **URLs** under [Running the project](#running-the-project)).
 
-The endpoints table uses HTML so each **Payload** cell can include a code-shaped example and a property reference table (**Property**, **Value**, **Required**).
 
-| Endpoint                   | Payload                                                                                                                                                                         | Description                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `POST /api/listings`       | **JSON body**{ "title": "Vintage desk", "description": "Solid wood.", "price": 120.5, "category": "Furniture", "published": true }                                              | Create a listing. `published: true` → status **Active**, `false` → **Inactive**.  |
-| `PUT /api/listings/:id`    | **JSON body** (same shape as `POST /api/listings`){ "title": "Vintage desk (updated)", "description": "Price drop.", "price": 99, "category": "Furniture", "published": false } | Update a listing (`:id` = UUID).                                                  |
-| `DELETE /api/listings/:id` |                                                                                                                                                                                 | Soft-delete (`status` becomes **Deleted**).                                       |
-| `GET /api/listings`        | **Route query**?category=Furniture&search=desk&page=1&limit=10                                                                                                                  | Paginated active listings. `search` matches title case-insensitively (substring). |
-| `GET /api/listings/:id`    |                                                                                                                                                                                 | One listing by UUID.                                                              |
+<!-- markdownlint-disable MD033 -->
+
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Payload</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/listings</code></td>
+<td>
+<p><strong>JSON body</strong></p>
+<pre lang="json"><code>{
+  "title": "Vintage desk",
+  "description": "Solid wood.",
+  "price": 120.5,
+  "category": "Furniture",
+  "published": true
+}</code></pre>
+<table>
+<thead><tr><th>Property</th><th>Value</th><th>Required</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>string (max 255)</td><td>true</td></tr>
+<tr><td><code>description</code></td><td>string</td><td>false</td></tr>
+<tr><td><code>price</code></td><td>number (≥ 0) or omitted / <code>null</code></td><td>false</td></tr>
+<tr><td><code>category</code></td><td>string (max 50)</td><td>true</td></tr>
+<tr><td><code>published</code></td><td>boolean</td><td>false</td></tr>
+</tbody>
+</table>
+</td>
+<td>Create a listing. <code>published: true</code> → status <strong>Active</strong>, <code>false</code> → <strong>Inactive</strong>.</td>
+</tr>
+<tr>
+<td><code>PUT /api/listings/:id</code></td>
+<td>
+<p><strong>JSON body</strong> (same shape as <code>POST /api/listings</code>)</p>
+<pre lang="json"><code>{
+  "title": "Vintage desk (updated)",
+  "description": "Price drop.",
+  "price": 99,
+  "category": "Furniture",
+  "published": false
+}</code></pre>
+<table>
+<thead><tr><th>Property</th><th>Value</th><th>Required</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>string (max 255)</td><td>true</td></tr>
+<tr><td><code>description</code></td><td>string</td><td>false</td></tr>
+<tr><td><code>price</code></td><td>number (≥ 0) or omitted / <code>null</code></td><td>false</td></tr>
+<tr><td><code>category</code></td><td>string (max 50)</td><td>true</td></tr>
+<tr><td><code>published</code></td><td>boolean</td><td>false</td></tr>
+</tbody>
+</table>
+</td>
+<td>Update a listing (<code>:id</code> = UUID).</td>
+</tr>
+<tr>
+<td><code>DELETE /api/listings/:id</code></td>
+<td></td>
+<td>Soft-delete (<code>status</code> becomes <strong>Deleted</strong>).</td>
+</tr>
+<tr>
+<td><code>GET /api/listings</code></td>
+<td>
+<p><strong>Route query</strong></p>
+<pre><code>?category=Furniture&amp;search=desk&amp;page=1&amp;limit=10</code></pre>
+<table>
+<thead><tr><th>Property</th><th>Value</th><th>Required</th></tr></thead>
+<tbody>
+<tr><td><code>category</code></td><td>string</td><td>false</td></tr>
+<tr><td><code>search</code></td><td>string</td><td>false</td></tr>
+<tr><td><code>page</code></td><td>number (integer)</td><td>false (default <code>1</code>)</td></tr>
+<tr><td><code>limit</code></td><td>number (integer)</td><td>false (default <code>100</code>)</td></tr>
+</tbody>
+</table>
+</td>
+<td>Paginated active listings. <code>search</code> matches title case-insensitively (substring).</td>
+</tr>
+<tr>
+<td><code>GET /api/listings/:id</code></td>
+<td></td>
+<td>One listing by UUID.</td>
+</tr>
+</tbody>
+</table>
+
+<!-- markdownlint-enable MD033 -->
 
 ---
 
